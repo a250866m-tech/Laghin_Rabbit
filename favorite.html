@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>お気に入り | laughin_rabbit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    .page-wrap { max-width: 700px; margin: 0 auto; padding: 32px 20px 120px; }
+
+    .page-heading {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .page-heading i { color: #ef8e7e; }
+    .fav-count {
+      font-size: 13px;
+      color: #756860;
+      margin-bottom: 28px;
+    }
+
+    /* グリッド */
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .prod-card {
+      background: white;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(78,64,57,0.08);
+      text-decoration: none;
+      color: #4e4039;
+      display: block;
+      transition: transform 0.25s;
+      position: relative;
+      animation: fadeIn 0.35s ease both;
+    }
+    .prod-card:hover { transform: translateY(-5px); color: #4e4039; }
+    .prod-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; }
+    .prod-card-info { padding: 12px 14px 14px; }
+    .prod-card-cat { font-size: 11px; color: #756860; margin-bottom: 4px; }
+    .prod-card-name { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .prod-card-price { font-size: 13px; font-weight: 700; color: #ef8e7e; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ♡ボタン */
+    .fav-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      background: rgba(255,255,255,0.9);
+      border: none; border-radius: 50%;
+      width: 32px; height: 32px;
+      font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: #ef8e7e;
+      transition: transform 0.2s;
+    }
+    .fav-btn:hover { transform: scale(1.2); }
+
+    /* カートボタン（カード内） */
+    .card-cart-btn {
+      width: calc(100% - 28px);
+      margin: 0 14px 14px;
+      background: #e87f6e;
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .card-cart-btn:hover { background: #d96e5e; }
+
+    /* 空状態 */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      display: none;
+    }
+    .empty-state .icon {
+      font-size: 72px;
+      margin-bottom: 20px;
+      animation: heartbeat 1.5s ease infinite;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.08); }
+    }
+    .empty-state h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .empty-state p { color: #756860; font-size: 14px; line-height: 2; margin-bottom: 28px; }
+    .go-shop-btn {
+      display: inline-block;
+      background: #e87f6e;
+      color: white;
+      padding: 14px 40px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .go-shop-btn:hover {
+      background: #d96e5e;
+      transform: translateY(-2px);
+      color: white;
+    }
+
+    /* 全削除ボタン */
+    .clear-all-btn {
+      background: none;
+      border: 1.5px solid #e0d5cc;
+      border-radius: 999px;
+      padding: 7px 18px;
+      font-size: 12px;
+      color: #756860;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.2s, color 0.2s;
+      margin-left: auto;
+      display: block;
+      margin-bottom: 20px;
+    }
+    .clear-all-btn:hover { border-color: #ef8e7e; color: #ef8e7e; }
+
+    /* トースト */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #4e4039;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.35s;
+      z-index: 9999;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .prod-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<a class="navbar-brand" href="home.html">
+    <img src="images/namer.jpg">
+</a>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light sticky-top custom-navbar">
+  <div class="container">
+         <a href="home.html" class="shop-btn">
+          <image src="images/home.png">
+         </a>
+
+         <a href="search.html" class="shop-btn">
+          <image src="images/musimegane.png">
+         </a>
+
+         <a href="favorite.html" class="shop-btn">
+          <image src="images/heart.png">
+         </a>
+         
+         <a href="cart.html" class="shop-btn">
+          <image src="images/cart.png">
+         </a>
+    <button class="navbar-toggler" type="button"
+      data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarMenu">
+      <div class="navbar-nav me-auto">
+        <a class="nav-link" href="home.html">Home</a>
+        <a class="nav-link" href="category.html">Category</a>
+        <a class="nav-link" href="home.html#gallery">Gallery</a>
+        <a class="nav-link" href="home.html#contact">Contact</a>
+      </div>
+      <div style="margin-left:16px;font-size:20px;">
+        <a href="cart.html" style="color:#4e4039;"><i class="fa-solid fa-cart-shopping"></i></a>
+      </div>
+    </div>
+  </div>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<div class="page-wrap">
+  <div class="page-heading">
+    <i class="fa-solid fa-heart"></i> お気に入り
+  </div>
+  <div class="fav-count" id="fav-count"></div>
+
+  <button class="clear-all-btn" id="clear-all-btn" onclick="clearAll()" style="display:none;">
+    <i class="fa-regular fa-trash-can"></i> すべて削除
+  </button>
+
+  <!-- 商品グリッド -->
+  <div class="prod-grid" id="prod-grid"></div>
+
+  <!-- 空状態 -->
+  <div class="empty-state" id="empty-state">
+    <div class="icon">🤍</div>
+    <h3>お気に入りはまだありません</h3>
+    <p>商品ページの ♡ ボタンを押すと<br>ここに保存されます。</p>
+    <a href="search.html" class="go-shop-btn">商品を見てみる</a>
+  </div>
+</div>
+
+<!-- トースト通知 -->
+<div class="toast" id="toast"></div>
+
+<!-- Bottom Tab -->
+<nav class="bottom-tab">
+  <div class="bottom-tab-inner">
+    <a class="tab-item" href="home.html"><i class="fa-solid fa-house"></i>HOME</a>
+    <a class="tab-item" href="category.html"><i class="fa-solid fa-grip"></i>CATEGORY</a>
+    <a class="tab-item" href="search.html"><i class="fa-solid fa-magnifying-glass"></i>SEARCH</a>
+    <a class="tab-item active" href="favorite.html"><i class="fa-solid fa-heart"></i>FAVORITE</a>
+    <a class="tab-item" href="#"><i class="fa-regular fa-user"></i>MY PAGE</a>
+  </div>
+</nav>
+
+<script>
+  // ====== 商品マスターデータ ======
+  const ALL_PRODUCTS = {
+    tukeeri:    { name: 'ピンクのつけ襟',    price: 1000, cat: '帽子・アクセ', img: 'images/tukeeri.jpg',    url: 'tukeeri.html'    },
+    chiken:     { name: 'ニワトリのバッグ',   price: 3200, cat: 'バッグ・小物', img: 'images/chikin.jpg',     url: 'chiken.html'     },
+    barakuraba: { name: 'お花のバラクラバ',   price: 4800, cat: '帽子・アクセ', img: 'images/barakuraba.jpg', url: 'barakuraba.html' },
+    brooch:     { name: 'しましまブローチ',   price: 2600, cat: 'あみぐるみ',   img: 'images/amigurumi1.jpg', url: '#'               },
+    knit:       { name: 'カラフルニット帽',   price: 4800, cat: '帽子・アクセ', img: 'images/hat.jpg',        url: '#'               },
+    keyring:    { name: 'くまのキーホルダー', price: 3000, cat: 'バッグ・小物', img: 'images/bag.jpg',        url: '#'               },
+  };
+
+  function getFavs() { return JSON.parse(localStorage.getItem('favs') || '[]'); }
+  function saveFavs(arr) { localStorage.setItem('favs', JSON.stringify(arr)); }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function removeFav(id) {
+    const favs = getFavs().filter(f => f !== id);
+    saveFavs(favs);
+    // カードをアニメーションで消す
+    const card = document.getElementById('card-' + id);
+    if (card) {
+      card.style.transition = 'opacity 0.3s, transform 0.3s';
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.85)';
+      setTimeout(() => { card.remove(); renderPage(); }, 300);
+    }
+    showToast('♡ お気に入りから削除しました');
+  }
+
+  function clearAll() {
+    if (!confirm('お気に入りをすべて削除しますか？')) return;
+    saveFavs([]);
+    renderPage();
+    showToast('お気に入りをすべて削除しました');
+  }
+
+  function renderPage() {
+    const favIds = getFavs();
+    const grid   = document.getElementById('prod-grid');
+    const empty  = document.getElementById('empty-state');
+    const count  = document.getElementById('fav-count');
+    const clearBtn = document.getElementById('clear-all-btn');
+
+    if (favIds.length === 0) {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      count.textContent = '';
+      clearBtn.style.display = 'none';
+      return;
+    }
+
+    empty.style.display = 'none';
+    clearBtn.style.display = 'block';
+    count.textContent = favIds.length + '点のアイテム';
+
+    grid.innerHTML = favIds.map((id, i) => {
+      const p = ALL_PRODUCTS[id];
+      if (!p) return '';
+      return `
+        <a href="${p.url}" class="prod-card" id="card-${id}"
+           style="animation-delay:${i * 0.06}s">
+          <img src="${p.img}" alt="${p.name}">
+          <button class="fav-btn" onclick="removeFav('${id}'); event.preventDefault();" title="お気に入りから削除">♥</button>
+          <div class="prod-card-info">
+            <div class="prod-card-cat">${p.cat}</div>
+            <div class="prod-card-name">${p.name}</div>
+            <div class="prod-card-price">¥${p.price.toLocaleString()}</div>
+          </div>
+          <button class="card-cart-btn" onclick="addToCart('${id}'); event.preventDefault();">
+            <i class="fa-solid fa-cart-shopping"></i> カートに入れる
+          </button>
+        </a>`;
+    }).join('');
+  }
+
+  function addToCart(id) {
+    const p = ALL_PRODUCTS[id];
+    showToast('🛒 ' + p.name + ' をカートに追加しました！');
+  }
+
+  // 初期描画
+  renderPage();
+</script>
+<script src="favs.js"></script>
+</body>
+</html>

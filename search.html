@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>検索 | laughin_rabbit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    .page-wrap { max-width: 700px; margin: 0 auto; padding: 32px 20px 120px; }
+
+    /* 検索バー */
+    .search-bar-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-bar-wrap input {
+      width: 100%;
+      padding: 16px 56px 16px 20px;
+      border: 2px solid #e0d5cc;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 16px;
+      background: white;
+      color: #4e4039;
+      transition: border-color 0.2s;
+    }
+    .search-bar-wrap input:focus {
+      outline: none;
+      border-color: #ef8e7e;
+    }
+    .search-bar-wrap .search-icon {
+      position: absolute;
+      right: 18px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: #ef8e7e;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .clear-btn {
+      position: absolute;
+      right: 50px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: #bbb;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* タグ */
+    .tag-area {
+      margin-bottom: 28px;
+    }
+    .tag-label { font-size: 12px; color: #756860; margin-bottom: 10px; font-weight: 600; }
+    .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1.5px solid #e0d5cc;
+      font-size: 12px;
+      font-weight: 600;
+      background: white;
+      color: #4e4039;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .tag:hover, .tag.active {
+      background: #ef8e7e;
+      border-color: #ef8e7e;
+      color: white;
+    }
+
+    /* 価格フィルタ */
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .filter-row select {
+      padding: 8px 14px;
+      border: 1.5px solid #e0d5cc;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      background: white;
+      color: #4e4039;
+      cursor: pointer;
+    }
+    .filter-row select:focus { outline: none; border-color: #ef8e7e; }
+    .result-count {
+      font-size: 13px;
+      color: #756860;
+      margin-left: auto;
+    }
+
+    /* 結果 */
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .prod-card {
+      background: white;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(78,64,57,0.08);
+      text-decoration: none;
+      color: #4e4039;
+      display: block;
+      transition: transform 0.25s;
+      position: relative;
+    }
+    .prod-card:hover { transform: translateY(-5px); color: #4e4039; }
+    .prod-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; }
+    .prod-card-info { padding: 12px 14px 14px; }
+    .prod-card-name { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .prod-card-cat { font-size: 11px; color: #756860; margin-bottom: 5px; }
+    .prod-card-price { font-size: 13px; font-weight: 700; color: #ef8e7e; }
+    .fav-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      background: rgba(255,255,255,0.88);
+      border: none; border-radius: 50%;
+      width: 32px; height: 32px;
+      font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.2s;
+      color: #ccc;
+    }
+    .fav-btn.faved { color: #ef8e7e; }
+    .highlight { background: #fde8e4; border-radius: 3px; }
+
+    /* 空状態 */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      display: none;
+    }
+    .empty-state .icon { font-size: 56px; margin-bottom: 16px; }
+    .empty-state p { color: #756860; font-size: 15px; }
+
+    /* 最近の検索 */
+    .recent-wrap { margin-bottom: 28px; }
+    .recent-label { font-size: 12px; color: #756860; margin-bottom: 10px; font-weight: 600; }
+    .recent-list { display: flex; gap: 8px; flex-wrap: wrap; }
+    .recent-item {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 14px;
+      background: #f8f3ee;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      color: #4e4039;
+      transition: background 0.2s;
+    }
+    .recent-item:hover { background: #f0e8e0; }
+    .recent-item i { font-size: 11px; color: #bbb; }
+
+    @media (max-width: 600px) {
+      .prod-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<a class="navbar-brand" href="home.html">
+  <img src="images/namer.jpg">
+</a>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light sticky-top custom-navbar">
+  <div class="container">
+         <a href="home.html" class="shop-btn">
+          <image src="images/home.png">
+         </a>
+
+         <a href="search.html" class="shop-btn">
+          <image src="images/musimegane.png">
+         </a>
+
+         <a href="favorite.html" class="shop-btn">
+          <image src="images/heart.png">
+         </a>
+         
+         <a href="cart.html" class="shop-btn">
+          <image src="images/cart.png">
+         </a>
+    <button class="navbar-toggler" type="button"
+      data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarMenu">
+      <div class="navbar-nav me-auto">
+        <a class="nav-link" href="home.html">Home</a>
+        <a class="nav-link" href="category.html">Category</a>
+        <a class="nav-link" href="home.html#about">About</a>
+        <a class="nav-link" href="home.html#contact">Contact</a>
+      </div>
+      <div style="margin-left:16px;font-size:20px;">
+        <a href="cart.html" style="color:#4e4039;"><i class="fa-solid fa-cart-shopping"></i></a>
+      </div>
+    </div>
+  </div>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<div class="page-wrap">
+
+  <!-- 検索バー -->
+  <div class="search-bar-wrap">
+    <input type="text" id="search-input" placeholder="商品名・キーワードで検索..." autocomplete="off">
+    <button class="clear-btn" id="clear-btn" onclick="clearSearch()">✕</button>
+    <button class="search-icon" onclick="doSearch()">
+      <i class="fa-solid fa-magnifying-glass"></i>
+    </button>
+  </div>
+
+  <!-- 最近の検索 -->
+  <div class="recent-wrap" id="recent-wrap">
+    <div class="recent-label">最近の検索</div>
+    <div class="recent-list" id="recent-list"></div>
+  </div>
+
+  <!-- タグ -->
+  <div class="tag-area">
+    <div class="tag-label">カテゴリーから絞り込む</div>
+    <div class="tags">
+      <button class="tag active" onclick="filterTag('all', this)">すべて</button>
+      <button class="tag" onclick="filterTag('amigurumi', this)">あみぐるみ</button>
+      <button class="tag" onclick="filterTag('bag', this)">バッグ・小物</button>
+      <button class="tag" onclick="filterTag('hat', this)">帽子・アクセ</button>
+      <button class="tag" onclick="filterTag('wear', this)">ウェア</button>
+    </div>
+  </div>
+
+  <!-- フィルタ -->
+  <div class="filter-row">
+    <select id="sort-select" onchange="renderCards()">
+      <option value="default">並び順：おすすめ</option>
+      <option value="price-asc">価格：安い順</option>
+      <option value="price-desc">価格：高い順</option>
+      <option value="new">新着順</option>
+    </select>
+    <select id="price-select" onchange="renderCards()">
+      <option value="all">価格：すべて</option>
+      <option value="under2000">〜¥2,000</option>
+      <option value="2000to5000">¥2,000〜¥5,000</option>
+      <option value="over5000">¥5,000〜</option>
+    </select>
+    <div class="result-count" id="result-count">6点</div>
+  </div>
+
+  <!-- 検索結果グリッド -->
+  <div class="prod-grid" id="prod-grid"></div>
+
+  <!-- 空状態 -->
+  <div class="empty-state" id="empty-state">
+    <div class="icon">🔍</div>
+    <p>「<span id="empty-keyword"></span>」に一致する商品は見つかりませんでした</p>
+  </div>
+
+</div>
+
+<!-- Bottom Tab -->
+<nav class="bottom-tab">
+  <div class="bottom-tab-inner">
+    <a class="tab-item" href="home.html"><i class="fa-solid fa-house"></i>HOME</a>
+    <a class="tab-item" href="category.html"><i class="fa-solid fa-grip"></i>CATEGORY</a>
+    <a class="tab-item active" href="search.html"><i class="fa-solid fa-magnifying-glass"></i>SEARCH</a>
+    <a class="tab-item" href="favorite.html"><i class="fa-regular fa-heart"></i>FAVORITE</a>
+    <a class="tab-item" href="#"><i class="fa-regular fa-user"></i>MY PAGE</a>
+  </div>
+</nav>
+
+<script>
+  // ====== 商品データ ======
+  const ALL_PRODUCTS = [
+    { id: 'tukeeri',    name: 'ピンクのつけ襟',      price: 1000, cat: 'hat',       img: 'images/tukeeri.jpg',    url: 'tukeeri.html',    isNew: true  },
+    { id: 'chiken',     name: 'ニワトリのバッグ',     price: 3200, cat: 'bag',       img: 'images/chikin.jpg',     url: 'chiken.html',     isNew: false },
+    { id: 'barakuraba', name: 'お花のバラクラバ',     price: 4800, cat: 'hat',       img: 'images/barakuraba.jpg', url: 'barakuraba.html', isNew: false },
+    { id: 'brooch',     name: 'しましまブローチ',     price: 2600, cat: 'amigurumi', img: 'images/amigurumi1.jpg', url: '#',               isNew: false },
+    { id: 'knit',       name: 'カラフルニット帽',     price: 4800, cat: 'hat',       img: 'images/hat.jpg',        url: '#',               isNew: false },
+    { id: 'keyring',    name: 'くまのキーホルダー',   price: 3000, cat: 'bag',       img: 'images/bag.jpg',        url: '#',               isNew: false },
+  ];
+
+  let currentKeyword = '';
+  let currentTag = 'all';
+
+  // お気に入り
+  function getFavs() { return JSON.parse(localStorage.getItem('favs') || '[]'); }
+  function saveFavs(arr) { localStorage.setItem('favs', JSON.stringify(arr)); }
+  function isFaved(id) { return getFavs().includes(id); }
+  function toggleFav(id, btn, e) {
+    e.preventDefault();
+    const favs = getFavs();
+    if (favs.includes(id)) {
+      saveFavs(favs.filter(f => f !== id));
+      btn.classList.remove('faved');
+      btn.textContent = '♡';
+    } else {
+      saveFavs([...favs, id]);
+      btn.classList.add('faved');
+      btn.textContent = '♥';
+    }
+  }
+
+  // カードを描画
+  function renderCards() {
+    const kw       = currentKeyword.trim().toLowerCase();
+    const tag      = currentTag;
+    const sort     = document.getElementById('sort-select').value;
+    const priceRange = document.getElementById('price-select').value;
+
+    let products = ALL_PRODUCTS.filter(p => {
+      const matchKw  = !kw || p.name.toLowerCase().includes(kw);
+      const matchTag = tag === 'all' || p.cat === tag;
+      const matchPrice =
+        priceRange === 'all'         ? true :
+        priceRange === 'under2000'   ? p.price < 2000 :
+        priceRange === '2000to5000'  ? p.price >= 2000 && p.price <= 5000 :
+        priceRange === 'over5000'    ? p.price > 5000 : true;
+      return matchKw && matchTag && matchPrice;
+    });
+
+    // ソート
+    if (sort === 'price-asc')  products.sort((a,b) => a.price - b.price);
+    if (sort === 'price-desc') products.sort((a,b) => b.price - a.price);
+    if (sort === 'new')        products.sort((a,b) => b.isNew - a.isNew);
+
+    const grid = document.getElementById('prod-grid');
+    const empty = document.getElementById('empty-state');
+    document.getElementById('result-count').textContent = products.length + '点';
+
+    if (products.length === 0) {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      document.getElementById('empty-keyword').textContent = kw || '条件';
+      return;
+    }
+    empty.style.display = 'none';
+
+    grid.innerHTML = products.map(p => {
+      const faved = isFaved(p.id);
+      // キーワードハイライト
+      let displayName = p.name;
+      if (kw) {
+        const re = new RegExp(`(${kw})`, 'gi');
+        displayName = p.name.replace(re, '<mark class="highlight">$1</mark>');
+      }
+      const catLabel = {
+        amigurumi: 'あみぐるみ', bag: 'バッグ・小物',
+        hat: '帽子・アクセ', wear: 'ウェア'
+      }[p.cat] || '';
+
+      return `
+        <a href="${p.url}" class="prod-card">
+          ${p.isNew ? '<span style="position:absolute;top:8px;left:8px;background:#ef8e7e;color:white;font-size:10px;font-weight:700;padding:2px 9px;border-radius:999px;">NEW</span>' : ''}
+          <img src="${p.img}" alt="${p.name}">
+          <button class="fav-btn ${faved ? 'faved' : ''}"
+            onclick="toggleFav('${p.id}', this, event)">
+            ${faved ? '♥' : '♡'}
+          </button>
+          <div class="prod-card-info">
+            <div class="prod-card-cat">${catLabel}</div>
+            <div class="prod-card-name">${displayName}</div>
+            <div class="prod-card-price">¥${p.price.toLocaleString()}</div>
+          </div>
+        </a>`;
+    }).join('');
+  }
+
+  // タグフィルタ
+  function filterTag(tag, el) {
+    currentTag = tag;
+    document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderCards();
+  }
+
+  // 検索実行
+  function doSearch() {
+    const kw = document.getElementById('search-input').value.trim();
+    currentKeyword = kw;
+    if (kw) saveRecent(kw);
+    renderCards();
+  }
+
+  // 検索クリア
+  function clearSearch() {
+    document.getElementById('search-input').value = '';
+    currentKeyword = '';
+    document.getElementById('clear-btn').style.display = 'none';
+    renderCards();
+  }
+
+  // 最近の検索
+  function getRecents() { return JSON.parse(localStorage.getItem('searchHistory') || '[]'); }
+  function saveRecent(kw) {
+    let list = getRecents().filter(k => k !== kw);
+    list.unshift(kw);
+    if (list.length > 8) list = list.slice(0, 8);
+    localStorage.setItem('searchHistory', JSON.stringify(list));
+    renderRecents();
+  }
+  function renderRecents() {
+    const list = getRecents();
+    const wrap = document.getElementById('recent-wrap');
+    const ul   = document.getElementById('recent-list');
+    if (list.length === 0) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    ul.innerHTML = list.map(kw =>
+      `<div class="recent-item" onclick="applyRecent('${kw}')">
+        <i class="fa-solid fa-clock-rotate-left"></i>${kw}
+      </div>`
+    ).join('');
+  }
+  function applyRecent(kw) {
+    document.getElementById('search-input').value = kw;
+    currentKeyword = kw;
+    document.getElementById('clear-btn').style.display = 'block';
+    renderCards();
+  }
+
+  // 入力イベント
+  const input = document.getElementById('search-input');
+  input.addEventListener('input', () => {
+    document.getElementById('clear-btn').style.display =
+      input.value ? 'block' : 'none';
+    currentKeyword = input.value;
+    renderCards();
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSearch();
+  });
+
+  // URLパラメータから検索ワード受け取り
+  const params = new URLSearchParams(location.search);
+  const initKw = params.get('q') || '';
+  if (initKw) {
+    input.value = initKw;
+    currentKeyword = initKw;
+    document.getElementById('clear-btn').style.display = 'block';
+  }
+
+  // 初期描画
+  renderRecents();
+  renderCards();
+</script>
+</body>
+</html>

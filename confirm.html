@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注文内容の確認 | laughin_rabbit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .mobile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: var(--bg2);
+      border-bottom: 1px solid #f0e8e0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .mobile-header .logo { font-size: 18px; font-weight: 700; }
+    .mobile-header a { color: var(--brown); font-size: 20px; }
+    @media (min-width: 900px) { .mobile-header { display: none; } }
+  </style>
+</head>
+<body>
+<a class="navbar-brand" href="home.html">
+      <img src="images/namer.jpg">
+</a>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light sticky-top custom-navbar">
+  <div class="container">
+    <a href="home.html" class="shop-btn"><image src="images/home.png"></a>
+    <a href="search.html" class="shop-btn"><image src="images/musimegane.png"></a>
+    <a href="favorite.html" class="shop-btn"><image src="images/heart.png"></a>
+    <a href="cart.html" class="shop-btn"><image src="images/cart.png"></a>
+    <button class="navbar-toggler" type="button"
+      data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarMenu">
+      <div class="navbar-nav me-auto">
+        <a class="nav-link" href="home.html">Home</a>
+        <a class="nav-link" href="category.html">Category</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<div class="announce-bar">🐰 10,000円以上のご購入で送料無料！</div>
+
+<div class="mobile-header">
+  <a href="checkout.html"><i class="fa-solid fa-chevron-left"></i></a>
+  <div class="logo">laughin_rabbit 🐰</div>
+  <div style="width:24px"></div>
+</div>
+
+<div class="checkout-page">
+  <div class="checkout-title">CONFIRM</div>
+
+  <!-- ステップバー -->
+  <div class="step-bar">
+    <div class="step">
+      <div class="num">1</div><span>入力</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step active">
+      <div class="num">2</div><span>確認</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <div class="num">3</div><span>完了</span>
+    </div>
+  </div>
+
+  <!-- 注文内容（カートの中身をJSで描画） -->
+  <div class="confirm-section">
+    <div class="confirm-section-title">注文内容</div>
+    <div id="order-items">読み込み中...</div>
+    <table class="price-table" style="margin-top:16px;">
+      <tr><td style="color:var(--brown-light)">小計</td><td id="confirm-subtotal">—</td></tr>
+      <tr><td style="color:var(--brown-light)">送料</td><td id="confirm-shipping">—</td></tr>
+      <tr class="total"><td>合計（税込）</td><td id="confirm-total">—</td></tr>
+    </table>
+  </div>
+
+  <!-- お客様情報 -->
+  <div class="confirm-section">
+    <div class="confirm-section-title">お客様情報</div>
+    <div class="confirm-info-box" id="customer-info">読み込み中...</div>
+  </div>
+
+  <!-- 配送先 -->
+  <div class="confirm-section">
+    <div class="confirm-section-title">配送先</div>
+    <div class="confirm-info-box" id="shipping-info">読み込み中...</div>
+  </div>
+
+  <!-- お支払い方法 -->
+  <div class="confirm-section">
+    <div class="confirm-section-title">お支払い方法</div>
+    <div class="confirm-info-box" id="payment-info">読み込み中...</div>
+  </div>
+
+  <!-- 備考 -->
+  <div class="confirm-section" id="note-section" style="display:none">
+    <div class="confirm-section-title">備考</div>
+    <div class="confirm-info-box" id="note-info"></div>
+  </div>
+
+  <!-- ボタン -->
+  <div class="btn-row">
+    <button class="submit-btn" onclick="placeOrder()">注文を確定する</button>
+    <button class="back-btn" onclick="location.href='checkout.html'">入力内容を修正する</button>
+  </div>
+</div>
+
+<!-- Bottom Tab -->
+<nav class="bottom-tab">
+  <div class="bottom-tab-inner">
+    <a class="tab-item" href="home.html"><i class="fa-solid fa-house"></i>HOME</a>
+    <a class="tab-item" href="category.html"><i class="fa-solid fa-grip"></i>CATEGORY</a>
+    <a class="tab-item" href="search.html"><i class="fa-solid fa-magnifying-glass"></i>SEARCH</a>
+    <a class="tab-item" href="favorite.html"><i class="fa-regular fa-heart"></i>FAVORITE</a>
+    <a class="tab-item" href="#"><i class="fa-regular fa-user"></i>MY PAGE</a>
+  </div>
+</nav>
+
+<script src="cart.js"></script>
+<script>
+  const paymentLabels = {
+    credit:      '💳 クレジットカード',
+    convenience: '🏪 コンビニ払い',
+    bank:        '🏦 銀行振込',
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+
+    // カートの中身を表示
+    const cart = getCart();
+    if (cart.length === 0) {
+      document.getElementById('order-items').innerHTML =
+        '<p style="color:#756860;font-size:14px;">カートに商品がありません。<br><a href="category.html" style="color:#ef8e7e;">商品を選ぶ →</a></p>';
+      document.getElementById('confirm-subtotal').textContent = '¥0';
+      document.getElementById('confirm-shipping').textContent = '¥500';
+      document.getElementById('confirm-total').textContent = '¥500';
+    } else {
+      document.getElementById('order-items').innerHTML = cart.map(item => `
+        <div class="order-item">
+          <img src="${item.img}" alt="${item.name}">
+          <div class="order-item-info">
+            <div class="order-item-name">${item.name}</div>
+            <div class="order-item-price">¥${item.price.toLocaleString()} × ${item.qty}</div>
+          </div>
+          <div style="font-weight:700;font-size:15px;white-space:nowrap;">
+            ¥${(item.price * item.qty).toLocaleString()}
+          </div>
+        </div>
+      `).join('');
+
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const shipping = subtotal >= 10000 ? 0 : 500;
+      document.getElementById('confirm-subtotal').textContent = '¥' + subtotal.toLocaleString();
+      document.getElementById('confirm-shipping').textContent = shipping === 0 ? '無料' : '¥500';
+      document.getElementById('confirm-total').textContent = '¥' + (subtotal + shipping).toLocaleString();
+    }
+
+    // お客様情報を表示
+    const raw = sessionStorage.getItem('orderData');
+    if (!raw) {
+      document.getElementById('customer-info').innerHTML = '情報が取得できませんでした。<br><a href="checkout.html" style="color:#ef8e7e;">入力画面へ戻る</a>';
+      document.getElementById('shipping-info').innerHTML = '—';
+      document.getElementById('payment-info').innerHTML = '—';
+      return;
+    }
+    const d = JSON.parse(raw);
+    document.getElementById('customer-info').innerHTML =
+      `<strong>${d.name}</strong><br>${d.email}<br>${d.tel}`;
+    const addr = [`〒${d.zip}`, `${d.pref} ${d.city}`, d.building || '']
+      .filter(Boolean).join('<br>');
+    document.getElementById('shipping-info').innerHTML = addr;
+    document.getElementById('payment-info').innerHTML = paymentLabels[d.payment] || d.payment;
+    if (d.note) {
+      document.getElementById('note-section').style.display = 'block';
+      document.getElementById('note-info').textContent = d.note;
+    }
+  });
+
+  // 注文確定
+  function placeOrder() {
+    if (getCart().length === 0) {
+      alert('カートに商品がありません。');
+      return;
+    }
+    const btn = document.querySelector('.submit-btn');
+    btn.textContent = '処理中...';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+    setTimeout(() => {
+      // complete.htmlで注文内容を表示するために先に保存しておく
+      sessionStorage.setItem('completedOrder', JSON.stringify(getCart()));
+      sessionStorage.removeItem('orderData');
+      localStorage.removeItem('cart'); // カートを空にする
+      window.location.href = 'complete.html';
+    }, 1200);
+  }
+</script>
+</body>
+</html>
