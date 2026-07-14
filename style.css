@@ -1179,7 +1179,6 @@ footer p { color: var(--brown-light); font-size: 13px; }
   padding: 14px 24px;
   font-size: 12px;
   color: var(--brown-light);
-  background: var(--bg2);
   background:#FFF0F0;
 }
  
@@ -1337,7 +1336,7 @@ footer p { color: var(--brown-light); font-size: 13px; }
 }
  
 /* Accordion */
-.accordion { border-top: 1px solid #e8ddd5; }
+.accordion { border-top: 1px solid #e8ddd5;background:#FFF0F0; }
 .accordion-item {
   display: flex;
   justify-content: space-between;
@@ -1364,7 +1363,7 @@ footer p { color: var(--brown-light); font-size: 13px; }
 /* ===================================
    CHECKOUT PAGES
    =================================== */
-.checkout-page { padding: 24px; max-width: 600px; margin: 0 auto 80px; }
+.checkout-page { padding: 24px; max-width: 600px; margin: 0 auto 80px;background:#FFF0F0; }
 .checkout-title {
   font-size: 22px;
   font-weight: 700;
@@ -1409,7 +1408,7 @@ footer p { color: var(--brown-light); font-size: 13px; }
 }
  
 /* Form */
-.form-section { margin-bottom: 28px; }
+.form-section { margin-bottom: 28px;background:#FFF0F0; }
 .form-section-title {
   font-size: 15px;
   font-weight: 700;
@@ -1464,7 +1463,7 @@ footer p { color: var(--brown-light); font-size: 13px; }
 }
  
 /* Confirm page */
-.confirm-section { margin-bottom: 24px; }
+.confirm-section { margin-bottom: 24px;background:#FFF0F0;}
 .confirm-section-title {
   font-size: 14px;
   font-weight: 700;
@@ -1533,6 +1532,7 @@ footer p { color: var(--brown-light); font-size: 13px; }
   align-items: center;
   text-align: center;
   padding: 60px 24px 100px;
+  background:#FFF0F0;
 }
 .complete-illust { width: 160px; margin: 0 auto 30px; }
 .complete-page h2 {
