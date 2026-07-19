@@ -68,18 +68,25 @@
          <!-- 開閉するメニュー -->
          <div class="collapse navbar-collapse" id="navbarMenu">
                <div class="navbar-nav me-auto"> 
-                <a class="nav-link" href="#home">
+                <a class="nav-link" href="index.html#home">
                    Home
                 </a>
-                <a href="about.html" class="shop-btn">
+                <a class="nav-link" href="index.html#about">
                    About
                 </a>
-                <a class="nav-link" href="#gallery">
-                   Gallery
+                <a class="nav-link" href="index.html#category">
+                   Category
                 </a>
-                <a class="nav-link" href="#contact">
+                <a class="nav-link" href="index.html#contact">
                    Contact
                 </a>
+                <a href="https://www.instagram.com/laughin_rabbit" target="_blank" class="nav-link">
+                 Instagram
+                </a>
+                <a href="https://x.com/アカウント名" target="_blank" class="nav-link">
+                  X (Twitter)
+                </a>
+                <a class="nav-link" href="otoiawase.html">お問い合わせ</a>
                
             </div>
          </div>
@@ -303,8 +310,25 @@
       note: document.getElementById('note').value,
     };
     sessionStorage.setItem('orderData', JSON.stringify(data));
+    // ↓ Google Apps ScriptのURLをここに貼り付ける
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbzsBXpTYJzFc12xIlvnQH-l3nI3IpbzMbqaX2K4-4AhAhQnnOCIRH8gmY9lirSD6tOtaw/exec';
+
+  // スプレッドシートに送信してからconfirm.htmlに移動
+  fetch(GAS_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  .then(() => {
     window.location.href = 'confirm.html';
-  }
+  })
+  .catch(() => {
+    // 送信失敗してもconfirm.htmlには進む
+    window.location.href = 'confirm.html';
+  });
+}
+
 </script>
 </body>
 </html>
