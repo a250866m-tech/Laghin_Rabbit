@@ -34,3 +34,31 @@ function updateCartBadge() {
 }
 
 document.addEventListener('DOMContentLoaded', updateCartBadge);
+
+// 合計金額を計算
+function getCartTotal() {
+  return getCart().reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+// 合計金額を画面に表示する
+function updateCartTotal() {
+  const total = getCartTotal();
+  const shipping = total > 0 ? 500 : 0; // 送料500円
+  const grandTotal = total + shipping;
+
+  // 合計を表示する要素があれば更新
+  document.querySelectorAll('.cart-subtotal').forEach(el => {
+    el.textContent = '¥' + total.toLocaleString();
+  });
+  document.querySelectorAll('.cart-shipping').forEach(el => {
+    el.textContent = '¥' + shipping.toLocaleString();
+  });
+  document.querySelectorAll('.cart-total').forEach(el => {
+    el.textContent = '¥' + grandTotal.toLocaleString();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateCartBadge();
+  updateCartTotal();
+});
