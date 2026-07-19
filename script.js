@@ -103,9 +103,10 @@ prevBtn.addEventListener('click', ()=>{
 window.addEventListener("load",()=>{
 
 setTimeout(()=>{
-
-document.getElementById("loading").style.display="none";
-
-},2000);
+  const loading = document.getElementById("loading");
+    loading.style.transition = "opacity 0.5s";
+    loading.style.opacity = "0";
+    setTimeout(() => loading.style.display = "none", 500);
+  }, 1500);
 
 });
