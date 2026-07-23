@@ -1,49 +1,30 @@
 console.log('laughin_rabbit site');
 
+// 商品詳細ページのスライダー（.next/.prevがある場合だけ動かす）
 const slides = document.querySelectorAll('.slide');
 const dots = document.querySelectorAll('.dot');
-
 const nextBtn = document.querySelector('.next');
 const prevBtn = document.querySelector('.prev');
 
 if (nextBtn && prevBtn && slides.length > 0) {
- let current = 0;
+  let current = 0;
 
- function showSlide(index){
-
-    slides.forEach(slide =>
-        slide.classList.remove('active')
-    );
-
-    dots.forEach(dot =>
-        dot.classList.remove('active')
-    );
-
+  function showSlide(index) {
+    slides.forEach(s => s.classList.remove('active'));
+    dots.forEach(d => d.classList.remove('active'));
     slides[index].classList.add('active');
-    dots[index].classList.add('active');
- }
+    if (dots[index]) dots[index].classList.add('active');
+  }
 
- nextBtn.addEventListener('click', ()=>{
-
-    current++;
-
-    if(current >= slides.length){
-        current = 0;
-    }
-
+  nextBtn.addEventListener('click', () => {
+    current = (current + 1) % slides.length;
     showSlide(current);
- });
+  });
 
- prevBtn.addEventListener('click', ()=>{
-
-    current--;
-
-    if(current < 0){
-        current = slides.length - 1;
-    }
-
+  prevBtn.addEventListener('click', () => {
+    current = (current - 1 + slides.length) % slides.length;
     showSlide(current);
- });
+  });
 }
 
 // ===== BANNER SLIDER =====
