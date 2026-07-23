@@ -6,9 +6,10 @@ const dots = document.querySelectorAll('.dot');
 const nextBtn = document.querySelector('.next');
 const prevBtn = document.querySelector('.prev');
 
-let current = 0;
+if (nextBtn && prevBtn && slides.length > 0) {
+ let current = 0;
 
-function showSlide(index){
+ function showSlide(index){
 
     slides.forEach(slide =>
         slide.classList.remove('active')
@@ -20,9 +21,9 @@ function showSlide(index){
 
     slides[index].classList.add('active');
     dots[index].classList.add('active');
-}
+ }
 
-nextBtn.addEventListener('click', ()=>{
+ nextBtn.addEventListener('click', ()=>{
 
     current++;
 
@@ -31,9 +32,9 @@ nextBtn.addEventListener('click', ()=>{
     }
 
     showSlide(current);
-});
+ });
 
-prevBtn.addEventListener('click', ()=>{
+ prevBtn.addEventListener('click', ()=>{
 
     current--;
 
@@ -42,7 +43,8 @@ prevBtn.addEventListener('click', ()=>{
     }
 
     showSlide(current);
-});
+ });
+}
 
 // ===== BANNER SLIDER =====
 (function () {

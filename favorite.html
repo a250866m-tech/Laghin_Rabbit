@@ -344,9 +344,22 @@
     }).join('');
   }
 
+  
   function addToCart(id) {
-    const p = ALL_PRODUCTS[id];
-    showToast('🛒 ' + p.name + ' をカートに追加しました！');
+   const p = ALL_PRODUCTS[id];
+   if (!p) return;
+
+  // cart.jsのaddToCart関数を使ってカートに追加
+   const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+   const existing = cart.find(item => item.id === id);
+   if (existing) {
+    existing.qty += 1;
+   } else {
+    cart.push({ id, name: p.name, price: p.price, img: p.img, qty: 1 });
+   }
+   localStorage.setItem('cart', JSON.stringify(cart));
+
+   showToast('🛒 ' + p.name + ' をカートに追加しました！');
   }
 
   // 初期描画
